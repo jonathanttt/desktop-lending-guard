@@ -1,5 +1,7 @@
 # Desktop Lending Guard
 
+**[Open the interactive demo ↗](https://jonathanttt.github.io/desktop-lending-guard/)** · Runs locally in your browser using the same model as the CLI. No setup required.
+
 When can another workload borrow this PC? A dependency-free policy engine for one proposed job per host. Use Node.js 22.
 
 ```sh
