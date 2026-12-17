@@ -4,6 +4,10 @@
 
 When can another workload borrow this PC? A dependency-free policy engine for one proposed job per host. Use Node.js 22.
 
+## Replay a local GPU snapshot
+
+In the [integrated lab](https://jonathanttt.github.io/compute-lab-integration/), run [preflight.mjs](https://github.com/jonathanttt/compute-lab-integration/blob/main/preflight.mjs) on the PC with `node preflight.mjs --out host.json`. Open this demo and choose the JSON under **用自己的 GPU 容量重跑**. The file stays in your browser. The same free-memory sample applies across all ticks. A 4 GiB job needs 6 GiB free after including 2 GiB of headroom. A failed driver check or malformed report blocks lending until cleared or replaced. Power, activity, GPU load and consent remain simulated. A historical snapshot cannot authorize a live job.
+
 ```sh
 node demo.mjs
 node --test

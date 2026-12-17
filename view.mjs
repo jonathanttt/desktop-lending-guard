@@ -1,4 +1,5 @@
 import { evaluate } from './guard.mjs';
+import { connectHostInput } from './host.mjs';
 
 const lab = document.querySelector('#lab');
 const job = { mib: 4096, writeMiB: 0, watts: 60, seconds: 300 };
@@ -12,9 +13,12 @@ const initial = () => [{}, {}, {}, {interactive: true}, {}, {ac: false}, {}, {},
   .map(change => ({...base, ...change}));
 let samples = initial();
 let selected = 3;
+let report = null;
 const actions = { ALLOW: '允許接單', DRAIN: '停止接單，準備退讓', HOLD: '暫緩接單' };
 const reasons = {
   READY: '已連續 10 秒符合條件，可接受背景推論。',
+  UNKNOWN: 'GPU 狀態或容量無法確認，暫停外借。',
+  MEMORY: '工作需 4 GiB，另保留 2 GiB。這張 GPU 的可用顯存不足。',
   FOREGROUND: '偵測到前景影片。即使鍵鼠已閒置，仍優先保留本機資源。',
   POWER: '目前使用電池，暫停外借資源。',
   GPU_BUSY: 'GPU 負載高於 35%，保留算力給本機。',
@@ -72,7 +76,13 @@ lab.innerHTML = `
     <button type="button" id="dg-reset">還原模擬情境</button>
   </aside>
 </div>
-<p class="tip">試著關掉第 15 秒的影片，再看第 25 秒拔掉電源時的決策。DRAIN 表示要求執行中的工作退讓，實際釋放資源仍需執行器配合。</p>`;
+<p class="tip">試著關掉第 15 秒的影片，再看第 25 秒拔掉電源時的決策。DRAIN 表示要求執行中的工作退讓，實際釋放資源仍需執行器配合。</p>
+<section class="panel stack" style="margin-top:16px;grid-template-columns:minmax(0,1fr)">
+  <div class="row"><h3>用自己的 GPU 容量重跑</h3><a href="https://jonathanttt.github.io/compute-lab-integration/">整合實驗 ↗</a></div>
+  <p class="muted">匯入 preflight.mjs 產生的快照。固定套用這次顯存數字，前景活動、電源與其餘訊號仍用模擬值。檔案留在瀏覽器，沒有持續監測。</p>
+  <div class="row"><input type="file" id="dg-host" aria-label="GPU 主機 JSON" accept=".json" style="max-width:100%;min-width:0"><button id="dg-clear">移除快照</button></div>
+  <p id="dg-report" class="muted" style="overflow-wrap:anywhere" aria-live="polite"></p>
+</section>`;
 
 const get = name => lab.querySelector('#dg-' + name);
 const ticks = [...lab.querySelectorAll('[data-tick]')];
@@ -80,7 +90,8 @@ function render() {
   let previous;
   const decisions = samples.map((sample, i) => {
     const at = start + i * 5000;
-    previous = evaluate({...sample, at}, job, at, previous);
+    const availableMiB = report ? report.freeMiB : sample.availableMiB;
+    previous = evaluate({...sample, at, availableMiB}, job, at, previous);
     return previous;
   });
   ticks.forEach((tick, i) => {
@@ -103,10 +114,16 @@ function render() {
   get('video').checked = sample.interactive;
   get('gpu').value = sample.gpuPct;
   get('load').textContent = sample.gpuPct + '%';
+  get('clear').disabled = report === null;
+  get('report').textContent = !report ? '示範可用 8 GiB，保留 2 GiB，工作需求 4 GiB。'
+    : !report.ok ? '停止外借 · ' + report.issue
+    : report.capturedAt + ' · 可用 ' + report.freeMiB + ' MiB，保留 2 GiB 後最多可借 ' +
+      report.usableGiB + ' 個完整 GiB。';
 }
 ticks.forEach((tick, i) => tick.onclick = () => { selected = i; render(); });
 get('ac').onchange = e => { samples[selected].ac = e.target.checked; render(); };
 get('video').onchange = e => { samples[selected].interactive = e.target.checked; render(); };
 get('gpu').oninput = e => { samples[selected].gpuPct = e.target.valueAsNumber; render(); };
 get('reset').onclick = () => { samples = initial(); selected = 3; render(); };
+connectHostInput(get('host'), get('clear'), value => { report = value; render(); });
 render();
