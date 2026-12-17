@@ -1,5 +1,11 @@
 # Desktop Lending Guard
 
+### Guided replay
+
+Watch the host move through idle checks, permission to lend, and a request to yield. Compare returning to the desktop with unplugging the charger. A preflight snapshot supplies capacity only. No real work is evicted.
+
+Choose a scenario above the animation. Pause, jump to a numbered step, or replay the sequence. Detailed controls remain below. With reduced motion enabled, the lesson opens on its result and plays only on request.
+
 **[Open the interactive demo ↗](https://jonathanttt.github.io/desktop-lending-guard/)** · Runs locally in your browser using the same model as the CLI. No setup required.
 
 When can another workload borrow this PC? A dependency-free policy engine for one proposed job per host. Use Node.js 22.

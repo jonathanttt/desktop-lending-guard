@@ -1,5 +1,6 @@
 import { evaluate } from './guard.mjs';
 import { connectHostInput } from './host.mjs';
+import { mount } from './walk.mjs';
 
 const lab = document.querySelector('#lab');
 const job = { mib: 4096, writeMiB: 0, watts: 60, seconds: 300 };
@@ -62,7 +63,7 @@ lab.innerHTML = `
       <div class="dg-axis"><span class="dg-state ALLOW">ALLOW</span><span class="dg-state HOLD">HOLD</span><span class="dg-state DRAIN">DRAIN</span><span class="muted">秒</span></div>
       ${samples.map((_, i) => `<button type="button" class="dg-tick" data-tick="${i}"><i></i><i></i><i></i><span>${i * 5}</span></button>`).join('')}
     </div>
-    <div class="muted">點選時間欄，修改該次取樣。後續決策會跟著重算。</div>
+    <div class="muted">這裡固定顯示你選的時間。點選時間欄，修改該次取樣，動畫會從頭重播。</div>
   </section>
   <aside class="panel stack dg-controls">
     <div class="row"><h3>主機狀態</h3><span class="dg-time" id="dg-time"></span></div>
@@ -76,7 +77,7 @@ lab.innerHTML = `
     <button type="button" id="dg-reset">還原模擬情境</button>
   </aside>
 </div>
-<p class="tip">試著關掉第 15 秒的影片，再看第 25 秒拔掉電源時的決策。DRAIN 表示要求執行中的工作退讓，實際釋放資源仍需執行器配合。</p>
+<p class="tip">比較「先看影片再拔電」和「只拔電」，第 25 秒的決定會不同。DRAIN 代表要求執行中的工作退讓，實際釋放資源仍需執行器配合。</p>
 <section class="panel stack" style="margin-top:16px;grid-template-columns:minmax(0,1fr)">
   <div class="row"><h3>用自己的 GPU 容量重跑</h3><a href="https://jonathanttt.github.io/compute-lab-integration/">整合實驗 ↗</a></div>
   <p class="muted">匯入 preflight.mjs 產生的快照。固定套用這次顯存數字，前景活動、電源與其餘訊號仍用模擬值。檔案留在瀏覽器，沒有持續監測。</p>
@@ -86,6 +87,11 @@ lab.innerHTML = `
 
 const get = name => lab.querySelector('#dg-' + name);
 const ticks = [...lab.querySelectorAll('[data-tick]')];
+const walkthrough = mount(initial, (next, focus) => {
+  samples = next;
+  selected = focus;
+  render();
+});
 function render() {
   let previous;
   const decisions = samples.map((sample, i) => {
@@ -119,6 +125,7 @@ function render() {
     : !report.ok ? '停止外借 · ' + report.issue
     : report.capturedAt + ' · 可用 ' + report.freeMiB + ' MiB，保留 2 GiB 後最多可借 ' +
       report.usableGiB + ' 個完整 GiB。';
+  walkthrough({ samples, decisions, selected, report, job });
 }
 ticks.forEach((tick, i) => tick.onclick = () => { selected = i; render(); });
 get('ac').onchange = e => { samples[selected].ac = e.target.checked; render(); };
