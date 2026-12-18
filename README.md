@@ -1,5 +1,9 @@
 # Desktop Lending Guard
 
+**Compute Lab 02 / 09** · [Open demo](https://jonathanttt.github.io/desktop-lending-guard/) · [All labs](https://github.com/jonathanttt/compute-lab-integration#lab-directory) · [← 01 RTT replay](https://github.com/jonathanttt/rtt-replay-lab) · [03 Stage reservations →](https://github.com/jonathanttt/stage-gang-lab)
+
+When should a shared PC stop accepting jobs?
+
 ### Guided replay
 
 Watch the host move through idle checks, permission to lend, and a request to yield. Compare returning to the desktop with unplugging the charger. A preflight snapshot supplies capacity only. No real work is evicted.
