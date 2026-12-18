@@ -27,23 +27,23 @@ const reasons = {
 };
 lab.innerHTML = `
 <style>
-  #lab .ALLOW{--tone:var(--accent)}
+  #lab .ALLOW{--tone:var(--green)}
   #lab .HOLD{--tone:var(--blue)}
   #lab .DRAIN{--tone:var(--orange)}
-  #lab .dg-state{color:var(--tone);font-weight:800;letter-spacing:-.025em}
+  #lab .dg-state{color:var(--tone);font-weight:680;letter-spacing:-.025em}
   #lab .dg-chart{display:grid;grid-template-columns:auto repeat(9,minmax(0,1fr));gap:3px;
     padding:16px 0;margin-top:14px;font:600 11px ui-monospace,monospace}
   #lab .dg-axis,#lab .dg-tick{display:grid;grid-template-rows:repeat(3,52px) 26px;
     gap:4px;align-items:center}
   #lab .dg-axis{padding-right:6px}
   #lab .dg-tick{padding:0;background:none;border:0;color:var(--muted);min-width:0;
-    font:inherit;border-radius:9px;box-shadow:none;cursor:pointer;justify-items:stretch;
+    font:inherit;border-radius:7px;box-shadow:none;cursor:pointer;justify-items:stretch;
     transition:background .15s;transform:none}
   #lab .dg-tick:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid var(--ink);outline-offset:0;color:var(--ink)}
   #lab .dg-tick i{background:var(--soft);height:100%;border-radius:6px}
   #lab .dg-tick i.on{background:var(--tone)}
   #lab .dg-tick[aria-pressed=true] i.on{display:grid;place-items:center}
-  #lab .dg-tick[aria-pressed=true] i.on:after{content:'';width:8px;height:8px;background:white;border-radius:50%}
+  #lab .dg-tick[aria-pressed=true] i.on:after{content:'';width:8px;height:8px;background:#0a1723;border-radius:50%}
   #lab .dg-controls label{display:flex;justify-content:space-between;align-items:center;gap:10px}
   #lab .dg-controls input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);cursor:pointer}
   #lab .dg-controls input[type=range]{width:100%;accent-color:var(--accent);padding:0}
